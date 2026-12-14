@@ -44,3 +44,7 @@ a new listed skill or number.
 * Only skills listed in `app/skills.py` are detected
 * Scanned image resumes are not supported
 * The ATS estimate is not a real employer score
+
+**Live app:** https://ai-resume-analyzer-zyphymitqyle98wxzodquw.streamlit.app/
+
+AI line rewriting works only when the app runs locally with Ollama.
