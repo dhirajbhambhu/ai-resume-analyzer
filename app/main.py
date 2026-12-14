@@ -72,7 +72,7 @@ with st.sidebar:
         "2. Paste job description", height=280, placeholder="Paste the full job post here"
     )
     st.button("Analyze", type="primary", width="stretch")
-    st.caption("Your resume stays on this computer.")
+    st.caption("Your resume is processed only for this analysis. The app does not save it.")
 
 if not uploaded:
     steps = st.columns(3)
