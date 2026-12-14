@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+sample_resumes/
+*.pdf
+app/AIII.txt
+app/main.py copy/
+app/main_old.py
