@@ -3,6 +3,7 @@
 A web app that compares a resume with a job description and shows what to improve.
 
 ![App screenshot](screenshots/home.png)
+![Score breakdown](screenshots/score.png)
 
 ## Features
 
