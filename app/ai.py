@@ -1,4 +1,8 @@
-"""Learning plan from fixed rules, resume line rewrites from the local Ollama model."""
+from AI
+
+Uses Gemini when GEMINI_API_KEY is set (online), otherwise the local Ollama model.
+"""
+import os
 import re
 
 import requests
@@ -8,6 +12,7 @@ from skills import detect_skills
 
 URL = "http://localhost:11434/api/generate"
 MODEL = "qwen2.5:1.5b"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
 
 TASKS = {
     "javascript": "Build a to do list that adds, edits and deletes items.",
@@ -68,6 +73,34 @@ def clean_answer(answer, originals):
     return good[: len(originals)]
 
 
+def call_model(prompt):
+    """Return the model's text reply."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if key:
+        response = requests.post(
+            GEMINI_URL,
+            headers={"x-goog-api-key": key},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=60,
+        )
+        response.raise_for_status()
+        parts = response.json()["candidates"][0]["content"]["parts"]
+        return "".join(part.get("text", "") for part in parts)
+
+    response = requests.post(
+        URL,
+        json={
+            "model": MODEL,
+            "prompt": prompt,
+            "stream": False,
+            "options": {"temperature": 0.2, "num_ctx": 2048, "num_predict": 250},
+        },
+        timeout=300,
+    )
+    response.raise_for_status()
+    return response.json().get("response", "")
+
+
 def ask_ai(resume_text, job_description, missing):
     plan = learning_plan(missing)
     originals = pick_lines(resume_text)
@@ -81,24 +114,13 @@ def ask_ai(resume_text, job_description, missing):
         f"Return only the rewritten lines.\n\n{numbered}\n"
     )
     try:
-        response = requests.post(
-            URL,
-            json={
-                "model": MODEL,
-                "prompt": prompt,
-                "stream": False,
-                "options": {"temperature": 0.2, "num_ctx": 2048, "num_predict": 250},
-            },
-            timeout=300,
-        )
-        response.raise_for_status()
-        answer = response.json().get("response", "")
+        answer = call_model(prompt)
     except requests.ConnectionError:
-        return plan or None, "Ollama is not running. Open the Ollama app and try again."
+        return plan or None, "Could not connect to the AI. If running locally, open Ollama."
     except requests.Timeout:
-        return plan or None, "The model took too long. Close other apps and try again."
-    except (requests.RequestException, ValueError) as error:
-        return plan or None, f"Ollama error: {error}"
+        return plan or None, "The AI took too long. Please try again."
+    except (requests.RequestException, ValueError, KeyError, IndexError) as error:
+        return plan or None, f"AI error: {error}"
 
     lines = clean_answer(answer, originals)
     if lines:

@@ -72,7 +72,10 @@ with st.sidebar:
         "2. Paste job description", height=280, placeholder="Paste the full job post here"
     )
     st.button("Analyze", type="primary", width="stretch")
-    st.caption("Your resume is processed only for this analysis. The app does not save it.")
+    st.caption(
+        "The app does not save your resume. For AI help, project lines are sent "
+        "to an AI service. Google may use free tier data to improve its products."
+    )
 
 if not uploaded:
     steps = st.columns(3)
@@ -170,7 +173,7 @@ with score_tab:
     st.caption("A fixed formula from this app. Real employer systems work differently.")
 
 with ai_tab:
-    st.write("Get clearer resume lines from the local AI model and a plan for missing skills.")
+    st.write("Get clearer resume lines from AI and a plan for missing skills.")
     if st.button("Get suggestions", type="primary"):
         with st.spinner("Writing suggestions. This can take a few minutes."):
             answer, problem = ask_ai(text, job_description, match["missing"])
