@@ -1,4 +1,4 @@
-from AI
+"""Learning plan from fixed rules, resume line rewrites from AI.
 
 Uses Gemini when GEMINI_API_KEY is set (online), otherwise the local Ollama model.
 """
@@ -67,7 +67,7 @@ def is_safe(new_line, originals):
 def clean_answer(answer, originals):
     good = []
     for line in answer.splitlines():
-        line = re.sub(r"^\s*(\d+[.)]|[*•-])\s*", "", line).strip().strip('"')
+        line = re.sub(r"^\s*(\d+[.)]|[*\u2022-])\s*", "", line).strip().strip('"')
         if re.match(ACTION, line, re.I) and line not in originals and is_safe(line, originals):
             good.append(line)
     return good[: len(originals)]
